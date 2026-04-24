@@ -1,0 +1,21 @@
+Queue Number,Project Name,MW Capacity,Fuel Type,Status,State,County,POI Substation,Queue Date,Expected In-Service
+AG1-001,Winslow Data Load,200,Load,Active,NJ,Camden,Winslow,2024-06-15,2027-12-01
+AG1-023,Loudoun Solar,150,Solar,Active,VA,Loudoun,Brambleton,2024-07-22,2026-09-15
+AG1-045,Franklin Storage,100,Battery,Active,OH,Franklin,Dublin,2024-05-11,2026-06-01
+AG1-067,Allegheny Wind,180,Wind,Active,PA,Allegheny,Homer City,2024-03-30,2027-03-01
+AG1-099,Anne Arundel DC Load,250,Load,Active,MD,Anne Arundel,Brandywine,2024-08-05,2028-01-15
+AG1-112,Prince William Load,300,Load,Active,VA,Prince William,Manassas,2024-09-20,2028-06-01
+AG1-134,Fairfax Data,200,Load,Active,VA,Fairfax,Reston,2024-10-10,2027-12-20
+AG1-156,Loudoun East DC,400,Load,Active,VA,Loudoun,Ashburn,2024-11-05,2028-09-15
+AG0-890,Chicago Load,150,Load,In Service,IL,Cook,Chicago,2022-02-10,2024-11-01
+AG1-201,Columbus Storage,75,Battery,Active,OH,Franklin,Columbus,2025-01-15,2027-06-01
+AG1-214,Charlotte DC Load,220,Load,Active,NC,Mecklenburg,Charlotte,2025-02-01,2028-03-15
+AG1-223,Detroit Load,120,Load,Active,MI,Wayne,Detroit,2025-02-18,2027-10-01
+AG1-237,Pittsburgh Solar,100,Solar,Active,PA,Allegheny,Monongahela,2025-03-05,2027-08-01
+AG1-249,Indianapolis Load,180,Load,Active,IN,Marion,Indianapolis,2025-03-22,2028-01-10
+AG1-260,Winchester Storage,50,Battery,Active,VA,Frederick,Winchester,2025-04-10,2026-12-15
+AG0-712,Newark Retire,-80,Natural Gas,Withdrawn,NJ,Essex,Newark,2021-08-22,
+AG1-276,Philadelphia Solar,120,Solar,Active,PA,Philadelphia,Philadelphia,2025-05-02,2027-09-01
+AG1-289,Richmond Load,200,Load,Active,VA,Henrico,Richmond,2025-06-12,2028-04-01
+AG1-301,Wilmington Battery,40,Battery,Active,DE,New Castle,Wilmington,2025-07-20,2027-03-01
+AG1-315,Baltimore Load,175,Load,Active,MD,Baltimore,Baltimore,2025-08-14,2028-02-15
