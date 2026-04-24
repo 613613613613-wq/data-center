@@ -53,8 +53,6 @@ data/cache/
 # drizzle artifacts
 lib/db/migrations/.snapshots/
 
-# replit
-.replit
-replit.nix
+# replit (local-only state)
 .config/
 .upm/

@@ -9,11 +9,15 @@ type SortKey = "score" | "acres" | "price" | "state";
 export function RankedTable({
   sites,
   selectedId,
-  onSelect
+  onSelect,
+  compareIds,
+  onToggleCompare
 }: {
   sites: Site[];
   selectedId: number | null;
   onSelect: (id: number) => void;
+  compareIds: number[];
+  onToggleCompare: (id: number) => void;
 }) {
   const [sort, setSort] = useState<SortKey>("score");
   const [dir, setDir] = useState<"asc" | "desc">("desc");
@@ -52,6 +56,9 @@ export function RankedTable({
       <table className="w-full text-xs">
         <thead className="sticky top-0 bg-card">
           <tr className="border-b border-border">
+            <th className="w-8 px-3 py-2 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              ⇄
+            </th>
             {th("Score", "score")}
             <th className="px-3 py-2 text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Name
@@ -76,6 +83,15 @@ export function RankedTable({
                 s.id === selectedId ? "bg-secondary/60" : ""
               }`}
             >
+              <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+                <input
+                  type="checkbox"
+                  checked={compareIds.includes(s.id)}
+                  onChange={() => onToggleCompare(s.id)}
+                  className="h-3 w-3 accent-primary"
+                  aria-label={`Compare ${s.name}`}
+                />
+              </td>
               <td className="px-3 py-2">
                 <span
                   className="score-badge"
@@ -99,7 +115,7 @@ export function RankedTable({
           ))}
           {sorted.length === 0 && (
             <tr>
-              <td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">
+              <td colSpan={8} className="px-3 py-6 text-center text-muted-foreground">
                 No sites match. Adjust filters.
               </td>
             </tr>

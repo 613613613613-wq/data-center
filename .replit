@@ -1,0 +1,22 @@
+run = "npm run dev"
+entrypoint = "app/page.tsx"
+modules = ["nodejs-22", "python-3.11"]
+hidden = [".next", "node_modules"]
+
+[nix]
+channel = "stable-24_05"
+
+[deployment]
+run = ["sh", "-c", "npm run build && npm run start"]
+deploymentTarget = "cloudrun"
+
+[env]
+NODE_ENV = "production"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
+
+[[ports]]
+localPort = 8787
+externalPort = 8787

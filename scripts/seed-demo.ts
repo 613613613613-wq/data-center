@@ -9,6 +9,7 @@
  */
 import postgres from "postgres";
 import { STATE_CENTROIDS, PJM_STATES } from "../lib/geo";
+import { computeAndStoreScore } from "../lib/sites";
 
 const ZONINGS = ["M1 Industrial", "M2 Heavy Industrial", "Agricultural", "Commercial", "Rural"] as const;
 const BROKERS = [
@@ -137,7 +138,29 @@ async function main() {
     }
   }
 
+  // Compute & persist initial scores so the dashboard shows colored badges
+  // immediately on first load. (The score lookup uses the same connection
+  // pool driven by DATABASE_URL, so we close this admin connection first.)
   await sql.end();
+
+  console.log("→ computing initial scores for demo parcels");
+  const scoreSql = postgres(url, { max: 1, prepare: false });
+  const ids = await scoreSql<{ id: number }[]>`
+    SELECT id FROM real_estate_sites WHERE is_demo = true ORDER BY id ASC
+  `;
+  await scoreSql.end();
+
+  let scored = 0;
+  for (const { id } of ids) {
+    try {
+      await computeAndStoreScore(id);
+      scored++;
+    } catch (err) {
+      console.warn(`  ! score failed for site ${id}: ${String(err)}`);
+    }
+  }
+  console.log(`  ✓ scored ${scored}/${ids.length} demo parcels`);
+
   console.log("Demo seed complete.");
 }
 

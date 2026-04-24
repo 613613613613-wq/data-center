@@ -7,6 +7,8 @@ import { FilterPanel } from "@/components/FilterPanel";
 import { SiteDetailPanel } from "@/components/SiteDetailPanel";
 import { RankedTable } from "@/components/RankedTable";
 import { AgentChat } from "@/components/AgentChat";
+import { SetupBanner } from "@/components/SetupBanner";
+import { ComparePanel } from "@/components/ComparePanel";
 import type { Filters, Site } from "@/lib/types";
 import { Flame } from "lucide-react";
 
@@ -28,6 +30,18 @@ export default function Home() {
   const [showQueue, setShowQueue] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [agentOpen, setAgentOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState<number[]>([]);
+
+  const compareSites = useMemo(
+    () => sites.filter((s) => compareIds.includes(s.id)),
+    [sites, compareIds]
+  );
+
+  const toggleCompare = useCallback((id: number) => {
+    setCompareIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= 4 ? prev : [...prev, id]
+    );
+  }, []);
 
   const qs = useMemo(() => {
     const p = new URLSearchParams();
@@ -59,6 +73,7 @@ export default function Home() {
   return (
     <div className="flex h-screen flex-col">
       <Header onOpenAgent={() => setAgentOpen(true)} />
+      <SetupBanner />
       <div className="flex flex-1 overflow-hidden">
         <FilterPanel value={filters} onChange={setFilters} />
         <div className="relative flex-1">
@@ -93,10 +108,23 @@ export default function Home() {
           <div className="absolute bottom-48 left-4 z-10 rounded-md bg-card/80 px-3 py-2 text-[10px] backdrop-blur">
             <span className="font-bold">{sites.length}</span> parcels · <span className="font-bold">{subs ? (subs as { features: unknown[] }).features.length : 0}</span> substations · <span className="font-bold">{lines ? (lines as { features: unknown[] }).features.length : 0}</span> line segments
           </div>
+          {compareSites.length >= 2 && (
+            <ComparePanel
+              sites={compareSites}
+              onClear={() => setCompareIds([])}
+              onPickSite={setSelectedId}
+            />
+          )}
         </div>
         <SiteDetailPanel siteId={selectedId} />
       </div>
-      <RankedTable sites={sites} selectedId={selectedId} onSelect={setSelectedId} />
+      <RankedTable
+        sites={sites}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        compareIds={compareIds}
+        onToggleCompare={toggleCompare}
+      />
       <AgentChat
         open={agentOpen}
         onClose={() => setAgentOpen(false)}

@@ -20,28 +20,36 @@ npm install
 # 2. Copy env + fill in values (see below)
 cp .env.example .env.local
 
-# 3. Run migrations (creates PostGIS schema)
-npm run db:migrate
+# 3. One-shot setup (migrations + demo parcels + queue fixture)
+npm run db:setup
 
-# 4. Seed demo parcels (+ placeholder substations if HIFLD isn't loaded)
-npm run db:seed:demo
-
-# 5. Load real grid (PJM states — takes 5-15 min)
+# 4. (Optional) load real PJM grid from HIFLD — takes 5-15 min
 npm run db:seed:hifld
 
-# 6. Ingest interconnection queue (ships a fixture sample; drop the latest
-#    PJM CSV at data/raw/pjm-queue.csv to use live data)
-npm run db:seed:queue
-
-# 7. Start the Earth Engine Python worker (optional — node-side falls back to
-#    deterministic stubs if this isn't running)
+# 5. (Optional) start the Earth Engine Python worker
+#    Node falls back to deterministic stubs if this isn't running.
 python -m pip install -r workers/requirements.txt
-python workers/earth-engine.py
+npm run worker:earth-engine
 
-# 8. Run the Next.js app
+# 6. Run the Next.js app
 npm run dev
 # → http://localhost:3000
 ```
+
+### npm scripts
+
+| Script | Purpose |
+|--------|---------|
+| `dev` / `build` / `start` | Next.js lifecycle |
+| `typecheck` | `tsc --noEmit` (strict, zero errors) |
+| `test` | `node --test` over scoring engine (10 tests) |
+| `db:migrate` | Apply `lib/db/migrations/*.sql` (idempotent, PostGIS + pg_trgm) |
+| `db:seed:demo` | 50 demo parcels + cold-start substations + initial scores |
+| `db:seed:hifld` | Real HIFLD substations + lines for PJM states |
+| `db:seed:queue` | PJM queue from `data/raw/pjm-queue.csv` (or shipped fixture) |
+| `db:seed:all` | demo + hifld + queue |
+| `db:setup` | `db:migrate` + `db:seed:demo` + `db:seed:queue` (one-shot dev) |
+| `worker:earth-engine` | Start the FastAPI Earth Engine worker |
 
 ## Environment variables
 
@@ -156,6 +164,18 @@ Tools: `search_parcels`, `lookup_substation`, `lookup_queue_activity`,
 
 In parallel: apply for **Google Earth AI Geospatial Reasoning Trusted Tester** and swap that in for the custom orchestrator once approved.
 
+## Status & quality bar
+
+- **TypeScript strict** — `tsc --noEmit` passes with zero errors
+- **Unit tests** — `npm test` runs 10 assertions over the scoring engine
+- **CI** — `.github/workflows/ci.yml` runs typecheck + test + build on push and PR
+- **Production build** — `npm run build` passes; 14 routes registered
+- **Health endpoint** — `GET /api/health` returns the configured/reachable status of every dependency; the dashboard surfaces gaps via a `SetupBanner`
+
+## Trusted Tester upgrade path
+
+See [`docs/trusted-tester-application.md`](docs/trusted-tester-application.md) for the application playbook and the upgrade map: when Google Earth AI Geospatial Reasoning + Remote Sensing Foundation Models reach Trusted Tester, three files (`lib/agent/orchestrator.ts`, `lib/gemini-imagery.ts`, `workers/earth-engine.py`) absorb the swap without touching the UI, scoring, or schema.
+
 ## License
 
-UNLICENSED — private.
+Proprietary — see [LICENSE](LICENSE).
