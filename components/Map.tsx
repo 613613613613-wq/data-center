@@ -6,6 +6,26 @@ import type { Site } from "@/lib/types";
 import { voltageColor, scoreColor } from "@/lib/utils";
 import { PJM_CENTER } from "@/lib/geo";
 
+// Free OSM raster fallback used when NEXT_PUBLIC_MAPTILER_API_KEY isn't set.
+// Keeps the dashboard usable without any third-party signup.
+const OSM_RASTER_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: [
+        "https://a.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "https://b.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "https://c.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      ],
+      tileSize: 256,
+      attribution: "© OpenStreetMap contributors"
+    }
+  },
+  layers: [{ id: "osm", type: "raster", source: "osm" }],
+  glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf"
+};
+
 type SubFeature = {
   type: "Feature";
   geometry: { type: "Point"; coordinates: [number, number] };
@@ -59,10 +79,13 @@ export function MapView({
   // Initialize map once.
   useEffect(() => {
     if (!ref.current || mapRef.current) return;
-    const key = process.env.NEXT_PUBLIC_MAPTILER_API_KEY ?? "get_your_own_at_maptiler.com";
+    const key = process.env.NEXT_PUBLIC_MAPTILER_API_KEY;
+    const style: maplibregl.StyleSpecification | string = key
+      ? `https://api.maptiler.com/maps/hybrid/style.json?key=${key}`
+      : OSM_RASTER_STYLE;
     const map = new maplibregl.Map({
       container: ref.current,
-      style: `https://api.maptiler.com/maps/hybrid/style.json?key=${key}`,
+      style,
       center: [PJM_CENTER.lng, PJM_CENTER.lat],
       zoom: 5.2
     });
